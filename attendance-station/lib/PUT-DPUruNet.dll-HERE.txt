@@ -1,0 +1,3 @@
+Copy DPUruNet.dll from the DigitalPersona U.are.U SDK into this folder before building.
+Typical location: C:\Program Files\DigitalPersona\U.are.U SDK\Windows\Lib\.NET\
+(Use the x64 DLL to match <PlatformTarget>x64</PlatformTarget>, or change it to x86 if you only have the 32-bit DLL.)

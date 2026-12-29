@@ -1,0 +1,10 @@
+Options -Indexes
+DirectoryIndex index.php
+# Protect config, schema and lock files
+<FilesMatch "^(config\.php|config\.sample\.php|schema\.sql|techhub-db\.sql|install\.lock|README\.md)$">
+  Require all denied
+</FilesMatch>
+# Uncomment to force HTTPS once your SSL certificate is active
+# RewriteEngine On
+# RewriteCond %{HTTPS} off
+# RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]

@@ -1,0 +1,15 @@
+Attendance Station 24/12/2026 11:50:25
+11:50:25.375  Main: Microsoft Windows NT 6.2.9200.0, CLR 4.0.30319.42000, x64
+11:50:25.390  creating MainForm
+11:50:25.442  BuildUi...
+11:50:25.486  BuildUi done; ApiClient...
+11:50:25.494  ctor done
+11:50:25.494  MainForm created; running
+11:50:25.544  Shown
+11:50:25.547  StartUp: begin
+11:50:25.560  StartUp: readers listed (1)
+11:50:25.572  StartUp: reader opened
+11:50:25.575  StartUp: reader step finished
+11:50:25.575  StartUp: flushing queue
+11:50:25.575  StartUp: loading data
+11:50:25.698  StartUp: data loaded
