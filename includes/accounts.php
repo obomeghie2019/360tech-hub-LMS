@@ -153,7 +153,7 @@ function mail_layout(string $heading, string $bodyHtml, string $button = '', str
     return '<div style="font-family:Arial,Helvetica,sans-serif;background:#f4f6f9;padding:24px"><div style="max-width:520px;margin:auto;background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e3e7ee">'
         . '<div style="background:#08861f;color:#fff;padding:16px 24px;font-size:18px;font-weight:bold">' . $name . '</div>'
         . '<div style="padding:24px;color:#0a1f44;font-size:15px;line-height:1.55"><h2 style="margin:0 0 12px;font-size:20px">' . e($heading) . '</h2>' . $bodyHtml . $btn . '</div></div>'
-        . '<p style="text-align:center;color:#889;font-size:12px">' . $name . '</p></div>';
+        . '<p style="text-align:center;color:#889;font-size:12px">This is an automatic message. Please do not reply to this email, as replies are not read.<br>' . $name . '</p></div>';
 }
 
 /* ---------- Email verification ---------- */
