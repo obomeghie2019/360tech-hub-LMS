@@ -91,3 +91,12 @@ See `attendance-station/README.md`. In short: install the DigitalPersona U.are.U
 - Lesson and page content is HTML written by admins. Only give admin and instructor roles to people you trust.
 - New inquiries are emailed to the Settings email through PHP `mail()`, which works on most cPanel hosts. For reliable delivery, add SMTP (e.g. PHPMailer).
 - Ideas for later: online card payment (Paystack/Flutterwave), email verification and password reset by email, SMS notifications.
+
+## Schema 7: starter course content for the tech skills
+
+Every tech-skill course now comes with ready-made, editable content: modules, lessons, a required practical lab (or task) per module, and a 4-question assessment per module (pass mark 50).
+
+- The text lives in `includes/starter_content.txt` and is copied into the database **once**. After that it is ordinary content: edit it under **Admin → Courses → Modules** (lessons, labs, questions).
+- Courses covered (matched by title): Computer Appreciation, Frontend, Backend (PHP/MySQL/Laravel), Python, Cybersecurity Fundamentals, Cybersecurity Essential (hands-on), Mobile App Development, and Mobile App Development + Google Playstore Publishing (one extra module).
+- A course that already has any module, lesson, lab or question is skipped, so nothing you wrote is overwritten or duplicated.
+- It runs on upgrade (`upgrade.php` or first page load) and when a tech skill is saved. Renaming a course so its title no longer matches stops the match; it never deletes content.

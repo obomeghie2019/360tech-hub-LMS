@@ -18,6 +18,13 @@ namespace AttendanceStation
         public int ReaderIndex { get; set; } = 0;
         /// <summary>If set, signing a learner in or out by hand (roster buttons) asks for this PIN. Leave empty for no PIN.</summary>
         public string AdminPin { get; set; } = "";
+        /// <summary>The last account that signed in on this PC (filled in on the login screen).</summary>
+        public string LastEmail { get; set; } = "";
+        /// <summary>A salted hash (never the password itself) so the same staff member can still open the station when the internet is down.</summary>
+        public string OfflineSalt { get; set; } = "";
+        public string OfflineHash { get; set; } = "";
+        public string OfflineName { get; set; } = "";
+        public string OfflineRole { get; set; } = "";
 
         static string FilePath => Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "settings.json");
 
@@ -69,6 +76,34 @@ namespace AttendanceStation
         public bool late { get; set; }
     }
 
+    /// <summary>The staff member who is signed in to the station.</summary>
+    public class Session
+    {
+        public string Name { get; set; }
+        public string Email { get; set; }
+        public string Role { get; set; }
+        public string Token { get; set; }
+        public bool Offline { get; set; }
+        public bool IsAdmin => Role == "admin";
+    }
+
+    public class LoginResult
+    {
+        public bool ok { get; set; }
+        public string message { get; set; }
+        public string name { get; set; }
+        public string email { get; set; }
+        public string role { get; set; }
+        public string token { get; set; }
+    }
+
+    public class ResetResult
+    {
+        public bool ok { get; set; }
+        public int removed { get; set; }
+        public string message { get; set; }
+    }
+
     class ApiResponse<T>
     {
         public bool ok { get; set; }
@@ -101,11 +136,15 @@ namespace AttendanceStation
             http = new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
         }
 
+        /// <summary>Token of the signed-in staff member; sent with staff-only actions (fingerprint reset).</summary>
+        public string StaffToken { get; set; }
+
         HttpRequestMessage Req(HttpMethod m, string action, object body = null)
         {
             var sep = cfg.ApiUrl.Contains("?") ? "&" : "?";
             var r = new HttpRequestMessage(m, cfg.ApiUrl + sep + "action=" + action);
             r.Headers.Add("X-Api-Key", cfg.ApiKey);
+            if (!string.IsNullOrEmpty(StaffToken)) r.Headers.Add("X-Staff-Token", StaffToken);
             if (body != null) r.Content = new StringContent(json.Serialize(body), Encoding.UTF8, "application/json");
             return r;
         }
@@ -115,7 +154,11 @@ namespace AttendanceStation
             using (var res = await http.SendAsync(Req(m, action, body)).ConfigureAwait(false))
             {
                 var text = await res.Content.ReadAsStringAsync().ConfigureAwait(false);
-                if (res.StatusCode == HttpStatusCode.Unauthorized) throw new Exception("Invalid API key — check Settings.");
+                if (res.StatusCode == HttpStatusCode.Unauthorized)
+                {
+                    if (text.Contains("sign-in has expired")) throw new Exception("Your sign-in has expired. Please log out and sign in again.");
+                    throw new Exception("Invalid API key — check the server settings.");
+                }
                 if (!text.TrimStart().StartsWith("{")) throw new Exception("Unexpected server reply (" + (int)res.StatusCode + "). Check the API URL.");
                 return text;
             }
@@ -125,6 +168,60 @@ namespace AttendanceStation
         {
             var d = json.Deserialize<Dictionary<string, object>>(await Send(HttpMethod.Get, "ping"));
             return d.ContainsKey("site") ? d["site"].ToString() : "OK";
+        }
+
+        /// <summary>Checks an LMS admin or instructor account. Falls back to the saved offline hash only when the server cannot be reached.</summary>
+        public async Task<Session> Login(string email, string password)
+        {
+            email = (email ?? "").Trim().ToLowerInvariant();
+            LoginResult r;
+            try
+            {
+                r = json.Deserialize<LoginResult>(await Send(HttpMethod.Post, "login", new { email, password }));
+            }
+            catch (Exception ex) when (ex is HttpRequestException || ex is TaskCanceledException || ex is WebException)
+            {
+                var off = OfflineLogin(email, password);
+                if (off != null) return off;
+                throw new Exception("Cannot reach the website, and this account has not signed in on this PC before. Check the internet and the server settings.");
+            }
+            if (!r.ok) throw new InvalidOperationException(r.message ?? "Sign-in failed.");
+            cfg.LastEmail = email; cfg.OfflineName = r.name; cfg.OfflineRole = r.role;
+            cfg.OfflineSalt = Convert.ToBase64String(Guid.NewGuid().ToByteArray());
+            cfg.OfflineHash = Hash(email, password, cfg.OfflineSalt);
+            try { cfg.Save(); } catch { }
+            return new Session { Name = r.name, Email = r.email, Role = r.role, Token = r.token };
+        }
+
+        Session OfflineLogin(string email, string password)
+        {
+            if (string.IsNullOrEmpty(cfg.OfflineHash) || cfg.LastEmail != email) return null;
+            if (Hash(email, password, cfg.OfflineSalt) != cfg.OfflineHash) throw new InvalidOperationException("Incorrect email or password.");
+            return new Session { Name = cfg.OfflineName, Email = email, Role = cfg.OfflineRole, Offline = true };
+        }
+
+        static string Hash(string email, string password, string salt)
+        {
+            using (var kdf = new System.Security.Cryptography.Rfc2898DeriveBytes(email + "|" + password, Convert.FromBase64String(salt), 20000))
+                return Convert.ToBase64String(kdf.GetBytes(24));
+        }
+
+        /// <summary>Removes one finger (or every finger when <paramref name="finger"/> is empty) of a learner. Needs a signed-in staff token.</summary>
+        public async Task<ResetResult> ResetFingerprint(int registrationId, string finger = null)
+        {
+            var body = new Dictionary<string, object> { { "registration_id", registrationId } };
+            if (!string.IsNullOrEmpty(finger)) body["finger"] = finger;
+            var r = json.Deserialize<ResetResult>(await Send(HttpMethod.Post, "reset_fingerprint", body));
+            if (!r.ok) throw new Exception(r.message);
+            return r;
+        }
+
+        /// <summary>Removes every fingerprint of every learner (admin accounts only).</summary>
+        public async Task<ResetResult> ResetAllFingerprints()
+        {
+            var r = json.Deserialize<ResetResult>(await Send(HttpMethod.Post, "reset_fingerprint", new { scope = "all" }));
+            if (!r.ok) throw new Exception(r.message);
+            return r;
         }
 
         public async Task<List<Learner>> GetLearners()

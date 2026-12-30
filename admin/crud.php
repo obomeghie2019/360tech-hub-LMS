@@ -116,7 +116,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $id = (int)db()->lastInsertId();
             flash($cfg['singular'] . ' created.');
         }
-        if ($t === 'tech_skills') { sync_skill_courses($id); flash('The course for this tech skill is up to date (Courses page and homepage).'); }
+        if ($t === 'tech_skills') { sync_skill_courses($id); $cid = (int)val('SELECT id FROM courses WHERE skill_id = ?', [$id]); $n = $cid ? seed_starter_content($cid) : 0; flash('The course for this tech skill is up to date (Courses page and homepage).' . ($n ? " Starter content added: $n modules with lessons, labs and assessments, ready to edit." : '')); }
         redirect(isset($_POST['stay']) ? "$base&a=edit&id=$id" : $base);
     }
 }

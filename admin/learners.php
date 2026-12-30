@@ -127,6 +127,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         redirect('admin/learners.php?id=' . $id);
     }
+    if ($act === 'del_payment' && $me['role'] !== 'admin') {
+        flash('Only an admin can delete payment records.', 'error');
+        redirect('admin/learners.php?id=' . $id);
+    }
     if ($act === 'del_payment') {
         q('DELETE FROM learner_payments WHERE id = ? AND registration_id = ?', [(int)($_POST['pay'] ?? 0), $id]);
         reg_sync_paid($id);
@@ -138,9 +142,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         flash($r['reg_no'] . ' marked as ' . $_POST['status'] . '.');
         redirect('admin/learners.php?' . http_build_query(array_intersect_key($_GET, array_flip(['status', 'skill', 'q']))));
     }
+    if (($act === 'del_fp' || $act === 'clear_fps') && $me['role'] !== 'admin') {
+        flash('Only an admin can delete fingerprints.', 'error');
+        redirect('admin/learners.php?id=' . $id);
+    }
     if ($act === 'del_fp') {
-        q('DELETE FROM learner_fingerprints WHERE id = ? AND registration_id = ?', [(int)$_POST['fp'], $id]);
+        $fid = (int)$_POST['fp'];
+        $fname = (string)val('SELECT finger FROM learner_fingerprints WHERE id = ? AND registration_id = ?', [$fid, $id]);
+        $n = q('DELETE FROM learner_fingerprints WHERE id = ? AND registration_id = ?', [$fid, $id])->rowCount();
+        if ($n && mg_table_exists('fingerprint_audit')) q("INSERT INTO fingerprint_audit (staff_id, registration_id, finger, removed, scope) VALUES (?,?,?,?, 'learner')", [(int)$me['id'], $id, mb_substr($fname, 0, 30), $n]);
         flash('Fingerprint removed. Re-enrol it at the attendance station.');
+        redirect('admin/learners.php?id=' . $id);
+    }
+    if ($act === 'clear_fps') {
+        $n = q('DELETE FROM learner_fingerprints WHERE registration_id = ?', [$id])->rowCount();
+        if (mg_table_exists('fingerprint_audit')) q("INSERT INTO fingerprint_audit (staff_id, registration_id, removed, scope) VALUES (?,?,?, 'learner')", [(int)$me['id'], $id, $n]);
+        flash($n ? "All $n fingerprint(s) cleared. The learner can enrol again at the attendance station." : 'This learner had no fingerprint saved.');
         redirect('admin/learners.php?id=' . $id);
     }
     if ($act === 'delete' && $me['role'] === 'admin') {
@@ -285,7 +302,7 @@ if (!empty($_GET['id'])) {
           <?php foreach ($pays as $p): ?>
             <tr><td><?= e(date('j M Y', strtotime($p['paid_on']))) ?></td><td><?= $p['installment'] == 2 ? '2nd' : '1st' ?></td><td class="num"><?= e(fmt_money($p['amount'])) ?></td>
               <td><small><?= e(implode(' · ', array_filter([$p['account'], $p['reference'] ? 'Ref ' . $p['reference'] : '', $p['receipt_no'] ? 'Receipt ' . $p['receipt_no'] : '', $p['note']]))) ?: '—' ?></small></td>
-              <td class="right"><form method="post" class="inline" onsubmit="return confirm('Remove this payment record?')"><?= csrf_field() ?><input type="hidden" name="id" value="<?= (int)$r['id'] ?>"><input type="hidden" name="pay" value="<?= (int)$p['id'] ?>"><button class="btn btn-xs btn-danger" name="action" value="del_payment"><i class="bi bi-trash"></i></button></form></td></tr>
+              <td class="right"><?php if ($me['role'] === 'admin'): ?><form method="post" class="inline" onsubmit="return confirm('Remove this payment record?')"><?= csrf_field() ?><input type="hidden" name="id" value="<?= (int)$r['id'] ?>"><input type="hidden" name="pay" value="<?= (int)$p['id'] ?>"><button class="btn btn-xs btn-danger" name="action" value="del_payment"><i class="bi bi-trash"></i></button></form><?php endif; ?></td></tr>
           <?php endforeach; ?>
         </table>
       <?php endif; ?>
@@ -296,8 +313,11 @@ if (!empty($_GET['id'])) {
       <?php if (!$fps): ?><p class="muted">Enrol this learner's fingerprint on the attendance PC using the <strong>360 Attendance Station</strong> app (Enrol tab → search <?= e($r['reg_no']) ?>).<?= $r['status'] !== 'approved' ? ' Only approved learners appear in the app.' : '' ?></p><?php endif; ?>
       <?php foreach ($fps as $f): ?>
         <div class="bar-row" style="grid-template-columns:1fr auto auto"><span><?= e($f['finger']) ?></span><small><?= e(date('j M Y', strtotime($f['created_at']))) ?></small>
-          <form method="post" onsubmit="return confirm('Remove this fingerprint?')"><?= csrf_field() ?><input type="hidden" name="id" value="<?= (int)$r['id'] ?>"><input type="hidden" name="fp" value="<?= (int)$f['id'] ?>"><button class="btn btn-xs btn-danger" name="action" value="del_fp"><i class="bi bi-trash"></i></button></form></div>
+          <?php if ($me['role'] === 'admin'): ?><form method="post" onsubmit="return confirm('Remove this fingerprint?')"><?= csrf_field() ?><input type="hidden" name="id" value="<?= (int)$r['id'] ?>"><input type="hidden" name="fp" value="<?= (int)$f['id'] ?>"><button class="btn btn-xs btn-danger" name="action" value="del_fp"><i class="bi bi-trash"></i></button></form><?php else: ?><span></span><?php endif; ?></div>
       <?php endforeach; ?>
+      <?php if (count($fps) > 1 && $me['role'] === 'admin'): ?>
+        <form method="post" onsubmit="return confirm('Clear ALL fingerprints of this learner? They will have to enrol again.')" style="margin-top:12px"><?= csrf_field() ?><input type="hidden" name="id" value="<?= (int)$r['id'] ?>"><button class="btn btn-sm btn-danger" name="action" value="clear_fps"><i class="bi bi-fingerprint"></i> Clear all fingerprints</button></form>
+      <?php endif; ?>
     </section>
 
     <section class="card">

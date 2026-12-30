@@ -174,6 +174,8 @@ namespace AttendanceStation
     public class Title3D : Control
     {
         public string RightText { get; set; } = "";
+        /// <summary>Space kept free at the right edge (for the Log out button).</summary>
+        public int RightInset { get; set; }
         public Title3D()
         {
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
@@ -198,7 +200,7 @@ namespace AttendanceStation
             T.Bevel(g, r, true);
             var flags = TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix;
             T.ShadowText(g, Text, Font, new Rectangle(14, 0, Width / 2, Height), Color.White, flags | TextFormatFlags.Left);
-            T.ShadowText(g, RightText, T.F(12f, true), new Rectangle(Width / 2 - 14, 0, Width / 2, Height), Color.White, flags | TextFormatFlags.Right);
+            T.ShadowText(g, RightText, T.F(12f, true), new Rectangle(Width / 2 - 14 - RightInset, 0, Width / 2, Height), Color.White, flags | TextFormatFlags.Right);
         }
     }
 

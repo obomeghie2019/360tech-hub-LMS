@@ -56,6 +56,16 @@ function mail_clean(string $s): string
     return trim(preg_replace('/[\r\n]+/', ' ', $s));
 }
 
+/** The logo file used in emails: the one set in Admin → Settings, else assets/img/logo.png. Null if neither exists. */
+function mail_logo_file(): ?string
+{
+    $custom = setting('logo');
+    foreach ([$custom, 'assets/img/logo.png'] as $rel) {
+        if ($rel !== '' && $rel !== null && is_file(ROOT . '/' . $rel)) return ROOT . '/' . $rel;
+    }
+    return null;
+}
+
 /** Sends one email. Returns [true, ''] or [false, reason]. */
 function send_mail(string $to, string $subject, string $html, string $text = ''): array
 {
@@ -79,6 +89,17 @@ function send_mail(string $to, string $subject, string $html, string $text = '')
     $body = "--$boundary\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($text)) .
         "--$boundary\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($html)) .
         "--$boundary--\r\n";
+    // The logo travels inside the email itself (inline image), so it shows even when the site is not online yet or the mail app blocks remote pictures.
+    $logoFile = strpos($html, 'cid:th-logo') !== false ? mail_logo_file() : null;
+    if ($logoFile !== null) {
+        $rel = 'r' . bin2hex(random_bytes(12));
+        $mime = function_exists('mime_content_type') ? (string)@mime_content_type($logoFile) : '';
+        if (strpos($mime, 'image/') !== 0) $mime = 'image/png';
+        $headers = array_map(fn($h) => strpos($h, 'Content-Type:') === 0 ? 'Content-Type: multipart/related; type="multipart/alternative"; boundary="' . $rel . '"' : $h, $headers);
+        $body = "--$rel\r\nContent-Type: multipart/alternative; boundary=\"$boundary\"\r\n\r\n" . $body .
+            "--$rel\r\nContent-Type: $mime; name=\"logo\"\r\nContent-Transfer-Encoding: base64\r\nContent-ID: <th-logo>\r\nContent-Disposition: inline; filename=\"logo\"\r\n\r\n" . chunk_split(base64_encode((string)file_get_contents($logoFile))) .
+            "--$rel--\r\n";
+    }
 
     if (setting('mail_driver', 'mail') === 'smtp') {
         $err = smtp_send([
@@ -148,12 +169,16 @@ function smtp_send(array $c, string $from, string $to, string $raw): ?string
 function mail_layout(string $heading, string $bodyHtml, string $button = '', string $link = ''): string
 {
     $name = e(setting('site_name', '360 Tech Hub'));
-    $btn = $button !== '' ? '<p style="margin:26px 0"><a href="' . e($link) . '" style="background:#08861f;color:#fff;text-decoration:none;padding:12px 22px;border-radius:8px;font-weight:bold;display:inline-block">' . e($button) . '</a></p>'
-        . '<p style="color:#667;font-size:13px">If the button does not work, copy this link into your browser:<br><span style="word-break:break-all">' . e($link) . '</span></p>' : '';
-    return '<div style="font-family:Arial,Helvetica,sans-serif;background:#f4f6f9;padding:24px"><div style="max-width:520px;margin:auto;background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e3e7ee">'
-        . '<div style="background:#08861f;color:#fff;padding:16px 24px;font-size:18px;font-weight:bold">' . $name . '</div>'
-        . '<div style="padding:24px;color:#0a1f44;font-size:15px;line-height:1.55"><h2 style="margin:0 0 12px;font-size:20px">' . e($heading) . '</h2>' . $bodyHtml . $btn . '</div></div>'
-        . '<p style="text-align:center;color:#889;font-size:12px">This is an automatic message. Please do not reply to this email, as replies are not read.<br>' . $name . '</p></div>';
+    $logo = mail_logo_file() !== null ? 'cid:th-logo' : abs_url('assets/img/logo.png');
+    $btn = $button !== '' ? '<p style="margin:26px 0"><a href="' . e($link) . '" style="background:#08861f;color:#ffffff;text-decoration:none;padding:12px 24px;border-radius:8px;font-weight:bold;display:inline-block">' . e($button) . '</a></p>'
+        . '<p style="color:#667085;font-size:13px">If the button does not work, copy this link into your browser:<br><span style="word-break:break-all">' . e($link) . '</span></p>' : '';
+    return '<div style="font-family:Arial,Helvetica,sans-serif;background:#f4f6f9;padding:24px 12px"><div style="max-width:560px;margin:auto;background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e3e7ee">'
+        . '<div style="background:#ffffff;padding:22px 24px 16px;text-align:center"><img src="' . $logo . '" alt="' . $name . '" height="64" style="height:64px;width:auto;max-width:260px;border:0;display:inline-block"></div>'
+        . '<div style="height:5px;background:#08861f"></div>'
+        . '<div style="padding:26px 28px;color:#0a1f44;font-size:15px;line-height:1.6"><h2 style="margin:0 0 14px;font-size:21px;color:#0a1f44">' . e($heading) . '</h2>' . $bodyHtml . $btn
+        . '<p style="margin:30px 0 0;color:#0a1f44">Best regards,<br><strong>' . $name . ' Team</strong></p></div>'
+        . '<div style="background:#f4f6f9;border-top:1px solid #e3e7ee;padding:12px 24px;text-align:center;color:#889;font-size:12px;line-height:1.5">This is an automatic message. Please do not reply to this email, as replies are not read.</div>'
+        . '</div></div>';
 }
 
 /* ---------- Email verification ---------- */

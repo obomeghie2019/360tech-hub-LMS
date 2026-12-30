@@ -382,6 +382,7 @@ require_once ROOT . '/includes/ai.php';
 require_once ROOT . '/includes/labs.php';
 require_once ROOT . '/includes/modules.php';
 require_once ROOT . '/includes/accounts.php';
+require_once ROOT . '/includes/starter.php';
 
 if ((int)setting('schema_version', '0') < SCHEMA_VERSION) {
     try {

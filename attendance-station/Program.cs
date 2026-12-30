@@ -27,10 +27,24 @@ namespace AttendanceStation
             };
             AppDomain.CurrentDomain.UnhandledException += (s, e) => Log.Write("UnhandledException", e.ExceptionObject as Exception ?? new Exception(e.ExceptionObject?.ToString()));
             StartWatchdog(Thread.CurrentThread);
-            Log.Info("creating MainForm");
-            var form = new MainForm();
-            Log.Info("MainForm created; running");
-            Application.Run(form);
+            var cfg = StationSettings.Load();
+            while (true)
+            {
+                var api = new ApiClient(cfg);
+                Session who;
+                Log.Info("showing the sign-in screen");
+                using (var login = new LoginForm(cfg, api))
+                {
+                    if (login.ShowDialog() != DialogResult.OK) return;
+                    who = login.Result;
+                }
+                api.StaffToken = who.Token;
+                Log.Info("signed in as " + who.Email + " (" + who.Role + (who.Offline ? ", offline" : "") + "); creating MainForm");
+                var form = new MainForm(cfg, api, who);
+                Log.Info("MainForm created; running");
+                Application.Run(form);
+                if (!form.LoggedOut) break;    // closed with the X: quit. "Log out": back to the sign-in screen
+            }
         }
 
         static long beat = Environment.TickCount;

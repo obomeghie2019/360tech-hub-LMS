@@ -5,7 +5,7 @@
   },
   "projects": {
     "C:\\xampp\\htdocs\\360techhub\\attendance-station\\AttendanceStation.csproj": {
-      "version": "1.1.2",
+      "version": "1.2.0",
       "restore": {
         "projectUniqueName": "C:\\xampp\\htdocs\\360techhub\\attendance-station\\AttendanceStation.csproj",
         "projectName": "360AttendanceStation",

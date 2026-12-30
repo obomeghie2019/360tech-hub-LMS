@@ -10,3 +10,4 @@ C:\xampp\htdocs\360techhub\attendance-station\obj\Debug\net48\AttendanceStation.
 C:\xampp\htdocs\360techhub\attendance-station\obj\Debug\net48\Attendan.0FCB7E99.Up2Date
 C:\xampp\htdocs\360techhub\attendance-station\obj\Debug\net48\360AttendanceStation.exe
 C:\xampp\htdocs\360techhub\attendance-station\obj\Debug\net48\360AttendanceStation.pdb
+C:\xampp\htdocs\360techhub\attendance-station\obj\Debug\net48\AttendanceStation.sourcelink.json

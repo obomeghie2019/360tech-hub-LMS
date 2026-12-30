@@ -16,8 +16,12 @@ namespace AttendanceStation
         /// <summary>What a fingerprint scan (or the registration-number box) does.</summary>
         enum ScanMode { Auto, SignIn, SignOut }
 
-        StationSettings cfg = StationSettings.Load();
+        readonly StationSettings cfg;
         ApiClient api;
+        readonly Session me;
+        /// <summary>True when the staff member clicked Log out (the program then shows the sign-in screen again).</summary>
+        public bool LoggedOut;
+        ToolStripStatusLabel stUser; Button3D btnClearLearner, btnClearFinger, btnClearAll;
         FingerprintReader reader;
         Mode mode = Mode.Idle;
         ScanMode scanMode = ScanMode.Auto;
@@ -46,9 +50,11 @@ namespace AttendanceStation
         ToolStripStatusLabel stReader, stTemplates, stQueue, stNet;
         Timer clockTimer, syncTimer, rosterTimer, resetTimer;
 
-        public MainForm()
+        public MainForm(StationSettings settings, ApiClient client, Session session)
         {
-            Text = "360 Tech Hub — Attendance Station";
+            cfg = settings; api = client; me = session;
+            try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
+            Text = "360 Tech Hub — Attendance Station  |  " + me.Name;
             Size = new Size(1180, 780);
             MinimumSize = new Size(1000, 660);
             StartPosition = FormStartPosition.CenterScreen;
@@ -57,7 +63,6 @@ namespace AttendanceStation
             Log.Info("BuildUi...");
             BuildUi();
             Log.Info("BuildUi done; ApiClient...");
-            api = new ApiClient(cfg);
             Log.Info("ctor done");
             Shown += (s, e) => { Log.Info("Shown"); BeginInvoke(new Action(async () => { try { await StartUp(); } catch (Exception ex) { Log.Write("StartUp", ex); MessageBox.Show(this, ex.Message, "Start-up", MessageBoxButtons.OK, MessageBoxIcon.Warning); } })); };
             FormClosing += (s, e) => reader?.Dispose();
@@ -77,9 +82,14 @@ namespace AttendanceStation
             stTemplates = new ToolStripStatusLabel("Fingerprints: 0") { BorderSides = ToolStripStatusLabelBorderSides.All, BorderStyle = Border3DStyle.SunkenInner };
             stQueue = new ToolStripStatusLabel("Offline queue: 0") { BorderSides = ToolStripStatusLabelBorderSides.All, BorderStyle = Border3DStyle.SunkenInner };
             stNet = new ToolStripStatusLabel("Server: —") { BorderSides = ToolStripStatusLabelBorderSides.All, BorderStyle = Border3DStyle.SunkenInner, Spring = true, TextAlign = ContentAlignment.MiddleRight };
-            status.Items.AddRange(new ToolStripItem[] { stReader, stTemplates, stQueue, stNet });
+            stUser = new ToolStripStatusLabel("Signed in: " + me.Name + " (" + me.Role + (me.Offline ? ", offline" : "") + ")") { BorderSides = ToolStripStatusLabelBorderSides.All, BorderStyle = Border3DStyle.SunkenInner, ForeColor = T.GreenDk };
+            status.Items.AddRange(new ToolStripItem[] { stUser, stReader, stTemplates, stQueue, stNet });
 
-            title = new Title3D { Text = "360 Tech Hub  ·  Attendance Station" };
+            title = new Title3D { Text = "360 Tech Hub  ·  Attendance Station", RightInset = 130 };
+            var btnLogout = new Button3D { Text = "Log out", Width = 112, Height = 32, Accent = T.Face, Font = T.F(9.5f, true) };
+            btnLogout.Click += (s, e) => { if (enrolLearner != null) CancelEnrol(); LoggedOut = true; Close(); };
+            title.Controls.Add(btnLogout);
+            title.Resize += (s, e) => btnLogout.Location = new Point(title.Width - btnLogout.Width - 14, (title.Height - btnLogout.Height) / 2);
             Controls.Add(tabs);
             Controls.Add(title);
             Controls.Add(status);
@@ -245,24 +255,71 @@ namespace AttendanceStation
             left.Controls.Add(lstLearners); left.Controls.Add(btnRefresh); left.Controls.Add(txtSearch);
             left.Controls.Add(new Label { Text = "Approved learners (✓ = already has a fingerprint)", Dock = DockStyle.Top, Height = 26, Font = T.F(9.5f, true) });
 
-            var panel = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, BackColor = T.Face };
+            var panel = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoScroll = true, BackColor = T.Face };
             panel.Controls.Add(new Label { Text = "Finger", AutoSize = true, Margin = new Padding(0, 8, 0, 2), Font = T.F(9.5f, true) });
             cboFinger = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 260 };
             cboFinger.Items.AddRange(new object[] { "Right index", "Right thumb", "Right middle", "Left index", "Left thumb", "Left middle", "Right ring", "Left ring", "Right little", "Left little" });
             cboFinger.SelectedIndex = 0;
             panel.Controls.Add(cboFinger);
-            btnStartEnrol = new Button3D { Text = "Start enrolment", Width = 260, Height = 46, Accent = T.Green, Margin = new Padding(0, 16, 0, 6) };
+            btnStartEnrol = new Button3D { Text = "Start enrolment", Width = 260, Height = 44, Accent = T.Green, Margin = new Padding(0, 10, 0, 4) };
             btnStartEnrol.Click += (s, e) => StartEnrol();
             btnCancelEnrol = new Button3D { Text = "Cancel", Width = 260, Height = 36, Enabled = false };
             btnCancelEnrol.Click += (s, e) => CancelEnrol("Enrolment cancelled.");
-            prgEnrol = new ProgressBar { Width = 400, Height = 22, Maximum = 4, Margin = new Padding(0, 20, 0, 6) };
-            lblEnrol = new Label { Width = 520, Height = 160, Font = T.F(12.5f, true), Text = "Select a learner, choose a finger, then click Start enrolment." };
+            prgEnrol = new ProgressBar { Width = 400, Height = 20, Maximum = 4, Margin = new Padding(0, 12, 0, 4) };
+            lblEnrol = new Label { Width = 520, Height = 84, Font = T.F(12.5f, true), Text = "Select a learner, choose a finger, then click Start enrolment." };
             panel.Controls.AddRange(new Control[] { btnStartEnrol, btnCancelEnrol, prgEnrol, lblEnrol });
-            panel.Controls.Add(new Label { AutoSize = false, Width = 520, Height = 90, ForeColor = Color.DimGray, Text = "Tips: enrol the right index finger (or thumb) for everyone. Press flat in the centre of the glass and lift between scans. Enrol a second finger for anyone with worn or injured fingers." });
+            panel.Controls.Add(new Label { AutoSize = false, Width = 520, Height = 62, ForeColor = Color.DimGray, Text = "Tips: enrol the right index finger (or thumb) for everyone. Press flat in the centre of the glass and lift between scans. Enrol a second finger for anyone with worn or injured fingers." });
+
+            panel.Controls.Add(new Label { Text = "Delete fingerprints (admin only; the learner can then enrol again)", AutoSize = true, Margin = new Padding(0, 14, 0, 4), Font = T.F(9.5f, true), ForeColor = T.Red });
+            btnClearLearner = new Button3D { Text = "Clear ALL fingerprints of the selected learner", Width = 400, Height = 38, Accent = T.Amber };
+            btnClearFinger = new Button3D { Text = "Clear only the finger chosen above", Width = 400, Height = 38, Accent = T.Amber, Margin = new Padding(3, 6, 3, 3) };
+            btnClearAll = new Button3D { Text = "Clear EVERY learner's fingerprints…", Width = 400, Height = 38, Accent = T.Red, Margin = new Padding(3, 6, 3, 3), Visible = me.IsAdmin };
+            btnClearLearner.Click += async (s, e) => await ResetSelected(false);
+            btnClearFinger.Click += async (s, e) => await ResetSelected(true);
+            btnClearAll.Click += async (s, e) => await ResetEverything();
+            if (me.IsAdmin) panel.Controls.AddRange(new Control[] { btnClearLearner, btnClearFinger, btnClearAll });
+            else panel.Controls.Add(new Label { Text = "Only an admin account can delete fingerprints.", AutoSize = true, ForeColor = Color.DimGray });
 
             page.Controls.Add(panel);
             page.Controls.Add(left);
             return page;
+        }
+
+        /// <summary>Removes the selected learner's fingerprints on the website, then reloads the local copy.</summary>
+        async Task ResetSelected(bool oneFinger)
+        {
+            if (!me.IsAdmin) return;
+            var l = lstLearners.SelectedItem as Learner;
+            if (l == null) { MessageBox.Show(this, "Select a learner in the list first.", "Reset fingerprints", MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
+            if (me.Offline || string.IsNullOrEmpty(me.Token)) { MessageBox.Show(this, "You signed in without the internet, so fingerprints cannot be reset. Log out and sign in again while online.", "Reset fingerprints", MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
+            string finger = oneFinger ? (string)cboFinger.SelectedItem : null;
+            if (string.IsNullOrEmpty(l.fingers)) { MessageBox.Show(this, l.name + " has no fingerprint saved.", "Reset fingerprints", MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
+            if (oneFinger && !(", " + l.fingers + ",").Contains(", " + finger + ",")) { MessageBox.Show(this, l.name + " has no “" + finger + "” saved. Saved: " + l.fingers + ".", "Reset fingerprints", MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
+            string what = oneFinger ? "the " + finger + " fingerprint" : "ALL fingerprints (" + l.fingers + ")";
+            if (MessageBox.Show(this, "Remove " + what + " of\n\n" + l.name + "  (" + l.reg_no + ")?\n\nThey will have to enrol again before they can sign in by fingerprint.", "Reset fingerprints", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+            try
+            {
+                var r = await api.ResetFingerprint(l.id, finger);
+                lblEnrol.Text = r.message;
+                await LoadData(false);
+            }
+            catch (Exception ex) { MessageBox.Show(this, ex.Message, "Reset fingerprints", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+        }
+
+        async Task ResetEverything()
+        {
+            if (!me.IsAdmin) return;
+            if (me.Offline || string.IsNullOrEmpty(me.Token)) { MessageBox.Show(this, "Sign in while online to do this.", "Reset fingerprints", MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
+            var typed = Prompt("Clear every fingerprint", "This removes the fingerprints of ALL learners. Everyone must enrol again.\nType RESET to continue:", false);
+            if (typed == null) return;
+            if (typed.Trim() != "RESET") { MessageBox.Show(this, "Nothing was removed. You must type RESET exactly.", "Reset fingerprints", MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
+            try
+            {
+                var r = await api.ResetAllFingerprints();
+                lblEnrol.Text = r.message;
+                await LoadData(false);
+            }
+            catch (Exception ex) { MessageBox.Show(this, ex.Message, "Reset fingerprints", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
         }
 
         TabPage BuildSettingsTab()
@@ -311,7 +368,7 @@ namespace AttendanceStation
             cfg.AdminPin = txtPin.Text.Trim();
             cfg.ReaderIndex = Math.Max(0, cboReader.SelectedIndex);
             if (save) cfg.Save();
-            api = new ApiClient(cfg);
+            api = new ApiClient(cfg) { StaffToken = me.Token };
         }
 
         /* ================= Scan mode ================= */
@@ -464,12 +521,12 @@ namespace AttendanceStation
             return false;
         }
 
-        string Prompt(string caption, string text)
+        string Prompt(string caption, string text, bool secret = true)
         {
             using (var f = new Form { Text = caption, FormBorderStyle = FormBorderStyle.FixedDialog, StartPosition = FormStartPosition.CenterParent, ClientSize = new Size(390, 150), MaximizeBox = false, MinimizeBox = false, BackColor = T.Face, Font = Font })
             {
                 var l = new Label { Left = 14, Top = 14, Width = 360, Height = 40, Text = text };
-                var tb = new TextBox { Left = 14, Top = 60, Width = 360, UseSystemPasswordChar = true };
+                var tb = new TextBox { Left = 14, Top = 60, Width = 360, UseSystemPasswordChar = secret };
                 var ok = new Button3D { Text = "OK", Left = 196, Top = 100, Width = 84, Height = 34, Accent = T.Green };
                 var cn = new Button3D { Text = "Cancel", Left = 290, Top = 100, Width = 84, Height = 34 };
                 ok.Click += (s, e) => f.DialogResult = DialogResult.OK;

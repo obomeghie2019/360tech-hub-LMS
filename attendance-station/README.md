@@ -4,6 +4,20 @@ A small Windows app that runs on the PC the fingerprint reader is plugged into. 
 **enrol** learners' fingerprints and to take **attendance** (scan in / scan out). It talks to your website through
 `api/attendance.php`, so attendance appears in **Admin → Attendance** straight away.
 
+## What's new in 1.2 (staff sign-in, fingerprint reset)
+
+- **Animated sign-in screen.** The station now opens with a sign-in page. Staff sign in with the same email and password they use on the LMS. Only **admin** and **instructor** accounts are accepted; learners are refused. Five wrong tries in a row lock that email for 15 minutes.
+- **First time on a PC:** click **Server settings** on the sign-in page and enter the API address and key (Admin → Attendance → Scanner setup).
+- **Offline:** if the internet is down, a staff member who has signed in on this PC before can still open the station (the PC keeps a salted hash, never the password). Fingerprint reset needs an online sign-in.
+- **Log out** button in the top bar returns to the sign-in page, so a different staff member can take over. The signed-in name shows at the bottom left.
+- **Reset fingerprints** (Enrol fingerprint tab, under the finger list):
+  - *Clear ALL fingerprints of the selected learner* (the learner can enrol again).
+  - *Clear only the finger chosen above.*
+  - *Clear EVERY learner's fingerprints* (you must type RESET).
+  **Only admin accounts can delete fingerprints.** Instructors can still enrol fingerprints, but the delete buttons are hidden for them on the station and on the website, and the website refuses the request too.
+  Each reset is recorded on the website (table `fingerprint_audit`: who, which learner, how many).
+- Website side: run **Upgrade database** once after uploading (schema 8 adds two small tables). `api/attendance.php` gets two new actions: `login` and `reset_fingerprint`.
+
 ## What's new in 1.1 (classic 3-D look, sign-in / sign-out control)
 - **Classic 3-D theme**: bevelled buttons, sunken displays, green title bar.
 - **Scan mode selector** at the top of the Attendance tab:

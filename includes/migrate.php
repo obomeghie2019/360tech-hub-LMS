@@ -5,7 +5,7 @@
  * Runs automatically (once) when the site is opened after new files are uploaded, and can also be run by hand
  * from /upgrade.php. Every step is safe to repeat: it checks before it changes anything, and it never deletes data.
  */
-const SCHEMA_VERSION = 6;
+const SCHEMA_VERSION = 8;
 
 function mg_col_exists(string $table, string $col): bool
 {
@@ -284,6 +284,36 @@ function run_migrations(): array
         mg_add_col('courses', 'skill_id', 'INT UNSIGNED NULL DEFAULT NULL', $log);
         $made = sync_skill_courses();
         if ($made) $log[] = "Created $made course(s) from tech skills";
+
+        /* ---------- Attendance Station staff login and fingerprint reset log (schema 8) ---------- */
+        if (!mg_table_exists('station_login_attempts')) {
+            db()->exec("CREATE TABLE `station_login_attempts` (
+                `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+                `email` VARCHAR(190) NOT NULL,
+                `ip` VARCHAR(64) NULL DEFAULT NULL,
+                `ok` TINYINT(1) NOT NULL DEFAULT 0,
+                `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (`id`), KEY `idx_email` (`email`, `created_at`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci");
+            $log[] = 'Created table station_login_attempts';
+        }
+        if (!mg_table_exists('fingerprint_audit')) {
+            db()->exec("CREATE TABLE `fingerprint_audit` (
+                `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+                `staff_id` INT UNSIGNED NOT NULL,
+                `registration_id` INT UNSIGNED NULL DEFAULT NULL,
+                `finger` VARCHAR(30) NULL DEFAULT NULL,
+                `removed` INT UNSIGNED NOT NULL DEFAULT 0,
+                `scope` VARCHAR(20) NOT NULL DEFAULT 'learner',
+                `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (`id`), KEY `idx_reg` (`registration_id`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci");
+            $log[] = 'Created table fingerprint_audit';
+        }
+
+        /* ---------- Starter modules, lessons, labs and assessments for the tech-skill courses (schema 7) ---------- */
+        [$filled, $mods] = seed_all_starter_content();
+        if ($mods) $log[] = "Added starter content: $mods modules in $filled course(s)";
 
         q("INSERT INTO settings (k, v) VALUES ('schema_version', ?) ON DUPLICATE KEY UPDATE v = VALUES(v)", [(string)SCHEMA_VERSION]);
     } finally {
