@@ -48,7 +48,7 @@ function mail_from(): array
         $host = preg_replace('/^www\./', '', (string)parse_url(site_origin(), PHP_URL_HOST));
         $email = 'no-reply@' . ($host !== '' ? $host : 'localhost');
     }
-    return [$email, trim(setting('mail_from_name')) ?: setting('site_name', '360 Tech Hub')];
+    return [$email, trim(setting('mail_from_name')) ?: setting('site_name', '360 GLOBAL NETWORK LIMITED')];
 }
 
 function mail_clean(string $s): string
@@ -168,7 +168,7 @@ function smtp_send(array $c, string $from, string $to, string $raw): ?string
 /** Wraps a short message in the same simple, green email layout. */
 function mail_layout(string $heading, string $bodyHtml, string $button = '', string $link = ''): string
 {
-    $name = e(setting('site_name', '360 Tech Hub'));
+    $name = e(setting('site_name', '360 GLOBAL NETWORK LIMITED'));
     $logo = mail_logo_file() !== null ? 'cid:th-logo' : abs_url('assets/img/logo.png');
     $btn = $button !== '' ? '<p style="margin:26px 0"><a href="' . e($link) . '" style="background:#08861f;color:#ffffff;text-decoration:none;padding:12px 24px;border-radius:8px;font-weight:bold;display:inline-block">' . e($button) . '</a></p>'
         . '<p style="color:#667085;font-size:13px">If the button does not work, copy this link into your browser:<br><span style="word-break:break-all">' . e($link) . '</span></p>' : '';
@@ -197,7 +197,7 @@ function send_verification_email(int $uid): array
     q('UPDATE users SET verify_hash = ?, verify_sent_at = NOW() WHERE id = ?', [hash('sha256', $raw), $uid]);
     $link = abs_url('verify-email.php?u=' . $uid . '&t=' . $raw);
     $first = e(explode(' ', trim($u['name']))[0]);
-    return send_mail($u['email'], 'Confirm your email address — ' . setting('site_name', '360 Tech Hub'),
+    return send_mail($u['email'], 'Confirm your email address — ' . setting('site_name', '360 GLOBAL NETWORK LIMITED'),
         mail_layout('Confirm your email', '<p>Hi ' . $first . ',</p><p>Thank you for creating an account. Please confirm that this email address is yours to finish signing up. The link works for ' . VERIFY_HOURS . ' hours.</p>', 'Confirm my email', $link),
         "Hi " . explode(' ', trim($u['name']))[0] . ",\n\nConfirm your email to finish signing up (link valid for " . VERIFY_HOURS . " hours):\n$link\n");
 }
@@ -233,7 +233,7 @@ function send_password_reset(string $email): void
         [$u['id'], hash('sha256', $raw), substr((string)($_SERVER['REMOTE_ADDR'] ?? ''), 0, 45)]);
     $link = abs_url('reset-password.php?u=' . (int)$u['id'] . '&t=' . $raw);
     $first = e(explode(' ', trim($u['name']))[0]);
-    send_mail($u['email'], 'Reset your password — ' . setting('site_name', '360 Tech Hub'),
+    send_mail($u['email'], 'Reset your password — ' . setting('site_name', '360 GLOBAL NETWORK LIMITED'),
         mail_layout('Reset your password', '<p>Hi ' . $first . ',</p><p>We received a request to reset the password for this account. The link works for ' . RESET_MINUTES . ' minutes and can be used once.</p><p>If you did not ask for this, you can ignore this email. Your password stays the same.</p>', 'Choose a new password', $link),
         "Reset your password (link valid for " . RESET_MINUTES . " minutes):\n$link\n\nIf you did not ask for this, ignore this email.\n");
 }

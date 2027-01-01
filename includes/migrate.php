@@ -1,11 +1,11 @@
 <?php
 /**
- * 360 Tech Hub — database migrations.
+ * 360 GLOBAL NETWORK LIMITED — database migrations.
  *
  * Runs automatically (once) when the site is opened after new files are uploaded, and can also be run by hand
  * from /upgrade.php. Every step is safe to repeat: it checks before it changes anything, and it never deletes data.
  */
-const SCHEMA_VERSION = 8;
+const SCHEMA_VERSION = 9;
 
 function mg_col_exists(string $table, string $col): bool
 {
@@ -259,7 +259,7 @@ function run_migrations(): array
         mg_seed('payment_accounts', json_encode(mg_accounts_from_legacy($legacy), JSON_UNESCAPED_UNICODE), $log);
         mg_seed('installment_first_percent', '70', $log);
         mg_seed('installment_note', 'The second installment (30%) is paid after the first, on a date agreed with the hub administrator.', $log);
-        mg_seed('refund_disclaimer', 'NO REFUND POLICY: All payments made to 360 Tech Hub (a sub-division of 360 Global Network Limited) are final and non-refundable once paid, whether in full or in installments. Please read this slip carefully before you pay.', $log);
+        mg_seed('refund_disclaimer', 'NO REFUND POLICY: All payments made to 360 GLOBAL NETWORK LIMITED are final and non-refundable once paid, whether in full or in installments. Please read this slip carefully before you pay.', $log);
         mg_seed('logo', '', $log);
         mg_seed('logo_mark', '', $log);
         mg_seed('ai_enabled', '0', $log);
@@ -314,6 +314,16 @@ function run_migrations(): array
         /* ---------- Starter modules, lessons, labs and assessments for the tech-skill courses (schema 7) ---------- */
         [$filled, $mods] = seed_all_starter_content();
         if ($mods) $log[] = "Added starter content: $mods modules in $filled course(s)";
+
+        /* ---------- Company name: 360 Tech Hub becomes 360 GLOBAL NETWORK LIMITED (schema 9) ---------- */
+        $newName = '360 GLOBAL NETWORK LIMITED';
+        q("UPDATE settings SET v = REPLACE(v, '360 Tech Hub (a sub-division of 360 Global Network Limited)', ?) WHERE v LIKE '%360 Tech Hub (a sub-division%'", [$newName]);
+        q("UPDATE settings SET v = REPLACE(v, '360 Tech Hub', ?) WHERE k <> 'schema_version' AND v LIKE '%360 Tech Hub%'", [$newName]);
+        q("UPDATE pages SET body = REPLACE(body, '<strong>360 Tech Hub</strong> is the training and technology services arm of <strong>360 Global Network Limited</strong>, a CAC-registered company.', '<strong>360 GLOBAL NETWORK LIMITED</strong> is a CAC-registered company providing technology training and technology services.') WHERE body LIKE '%360 Tech Hub</strong> is the training%'");
+        q("UPDATE pages SET body = REPLACE(body, '360 Tech Hub', ?) WHERE body LIKE '%360 Tech Hub%'", [$newName]);
+        q("UPDATE pages SET title = REPLACE(title, '360 Tech Hub', ?) WHERE title LIKE '%360 Tech Hub%'", [$newName]);
+        q("UPDATE testimonials SET message = REPLACE(message, '360 Tech Hub', ?) WHERE message LIKE '%360 Tech Hub%'", [$newName]);
+        $log[] = 'Company name updated to ' . $newName;
 
         q("INSERT INTO settings (k, v) VALUES ('schema_version', ?) ON DUPLICATE KEY UPDATE v = VALUES(v)", [(string)SCHEMA_VERSION]);
     } finally {

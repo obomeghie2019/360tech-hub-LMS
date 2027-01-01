@@ -1,4 +1,4 @@
-# 360 Tech Hub — Fingerprint Scanner Setup Guide
+# 360 GLOBAL NETWORK LIMITED — Fingerprint Scanner Setup Guide
 ### DigitalPersona U.are.U 4500 + 360 Attendance Station
 
 This guide takes you from "scanner plugged in" to "learners signing in and out with their fingerprint". Each attendance shows up on the website in **Admin → Attendance**.
@@ -122,7 +122,7 @@ Right-click it → **Send to → Desktop (create shortcut)**.
    - **API URL**: paste it from step 1.6
    - **API key**: paste it from step 1.6
    - **Fingerprint reader**: leave it on the U.are.U 4500
-4. Click **Test connection**. It should say **"Connected to 360 Tech Hub"** in green.
+4. Click **Test connection**. It should say **"Connected to 360 GLOBAL NETWORK LIMITED"** in green.
 5. Click **Save & restart reader**.
 
 The settings are saved in `settings.json` next to the `.exe`, so you only do this once.
@@ -230,7 +230,7 @@ All stations share the same learners and fingerprints, because templates are sto
 - [ ] Late time and cool-down set in **Scanner setup**
 - [ ] `DPUruNet.dll` copied to `attendance-station\lib\`
 - [ ] Program built: **"Build succeeded"**
-- [ ] Settings → **Test connection** shows **"Connected to 360 Tech Hub"**
+- [ ] Settings → **Test connection** shows **"Connected to 360 GLOBAL NETWORK LIMITED"**
 - [ ] Test learner enrolled (4 scans) → shows **Enrolled** on the website
 - [ ] Test scan → **Signed in** appears in **Admin → Attendance**
 - [ ] Second scan after the cool-down → **Signed out**
@@ -240,4 +240,4 @@ All stations share the same learners and fingerprints, because templates are sto
 
 ---
 
-*360 Tech Hub · 360 Global Network Limited*
+*360 GLOBAL NETWORK LIMITED*

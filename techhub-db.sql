@@ -247,7 +247,7 @@ CREATE TABLE `pages` (
 --
 
 INSERT INTO `pages` (`id`, `title`, `slug`, `body`, `image`, `is_published`, `show_in_menu`, `sort_order`) VALUES
-(1, 'About Us', 'about', '<p><strong>360 Tech Hub</strong> is the training and technology services arm of <strong>360 Global Network Limited</strong>, a CAC-registered company. We exist to build practical tech skills and to deliver dependable technology solutions — all the way around.</p><h3>Our mission</h3><p>To equip young people, professionals and organisations with relevant technology skills, and to deliver quality ICT, power and automation solutions that solve real problems.</p><h3>Our vision</h3><p>To be a leading hub for technology training and innovation in Nigeria and across Africa.</p><h3>Why choose us</h3><ul><li>Hands-on, project-based learning with experienced instructors</li><li>One team for training, software, infrastructure, security and power</li><li>Certificates, mentorship and internship support for learners</li><li>Transparent pricing and after-sales support for every project</li></ul>', NULL, 1, 1, 1),
+(1, 'About Us', 'about', '<p><strong>360 GLOBAL NETWORK LIMITED</strong> is a CAC-registered company providing technology training and technology services. We exist to build practical tech skills and to deliver dependable technology solutions — all the way around.</p><h3>Our mission</h3><p>To equip young people, professionals and organisations with relevant technology skills, and to deliver quality ICT, power and automation solutions that solve real problems.</p><h3>Our vision</h3><p>To be a leading hub for technology training and innovation in Nigeria and across Africa.</p><h3>Why choose us</h3><ul><li>Hands-on, project-based learning with experienced instructors</li><li>One team for training, software, infrastructure, security and power</li><li>Certificates, mentorship and internship support for learners</li><li>Transparent pricing and after-sales support for every project</li></ul>', NULL, 1, 1, 1),
 (2, 'Privacy Policy', 'privacy-policy', '<p>We collect only the information needed to provide our training and services (such as your name, email and phone number). We do not sell your data. Contact us to update or delete your information.</p>', NULL, 1, 0, 9);
 
 -- --------------------------------------------------------
@@ -336,7 +336,7 @@ INSERT INTO `settings` (`k`, `v`) VALUES
 ('currency', '₦'),
 ('email', '360techhub@360globalnetwork.com.ng'),
 ('facebook', ''),
-('hero_subtitle', 'From hands-on IT training and AI to software, CCTV, solar and smart automation — 360 Tech Hub trains people and delivers technology projects for homes, hotels, businesses and government.'),
+('hero_subtitle', 'From hands-on IT training and AI to software, CCTV, solar and smart automation — 360 GLOBAL NETWORK LIMITED trains people and delivers technology projects for homes, hotels, businesses and government.'),
 ('hero_title', 'Technology skills and solutions, all the way around.'),
 ('instagram', ''),
 ('late_after', '09:15'),
@@ -346,7 +346,7 @@ INSERT INTO `settings` (`k`, `v`) VALUES
 ('pass_mark', '50'),
 ('phone', '+234 812 332 5172 +234 816 900 4095'),
 ('reg_prefix', '360TH'),
-('site_name', '360 Tech Hub'),
+('site_name', '360 GLOBAL NETWORK LIMITED'),
 ('stat_courses', '15+'),
 ('stat_projects', '120+'),
 ('stat_trained', '500+'),
@@ -411,7 +411,7 @@ CREATE TABLE `testimonials` (
 
 INSERT INTO `testimonials` (`id`, `name`, `role`, `message`, `sort_order`, `is_active`) VALUES
 (1, 'Blessing O.', 'Web Development graduate', 'I joined with zero coding knowledge. Three months later I built my first paid website for a client. The instructors are patient and very practical.', 1, 1),
-(2, 'Hotel Manager', 'Hospitality client', '360 Tech Hub installed our CCTV and smart key-card system. Clean work, on schedule, and they trained our staff before leaving.', 2, 1),
+(2, 'Hotel Manager', 'Hospitality client', '360 GLOBAL NETWORK LIMITED installed our CCTV and smart key-card system. Clean work, on schedule, and they trained our staff before leaving.', 2, 1),
 (3, 'Engr. Ibrahim A.', 'Business owner', 'Our solar system has run the office for over a year with no downtime. They sized it right the first time.', 3, 1);
 
 -- --------------------------------------------------------

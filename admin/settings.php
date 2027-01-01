@@ -101,7 +101,7 @@ $renderGroup = function (string $g, array $fields) {
 
   <section class="card admin-form">
     <h2>Logo</h2>
-    <p class="muted small">Upload your logo as a PNG, JPG or WEBP. If you upload nothing, the 360 Tech Hub logo that came with the site is used.</p>
+    <p class="muted small">Upload your logo as a PNG, JPG or WEBP. If you upload nothing, the 360 GLOBAL NETWORK LIMITED logo that came with the site is used.</p>
     <div class="logo-row">
       <div class="field">
         <label for="logo_file">Full logo (website header, footer, printed slip)</label>

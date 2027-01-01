@@ -70,14 +70,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $login = abs_url('login.php');
             $first = trim($r['first_name']) ?: 'there';
             if ($newPass !== null) {
-                $html = mail_layout('Your learning account is ready', '<p>Hi ' . e($first) . ',</p><p>You can now learn <strong>' . e($course['title']) . '</strong> online on ' . e(setting('site_name', '360 Tech Hub')) . '.</p>'
+                $html = mail_layout('Your learning account is ready', '<p>Hi ' . e($first) . ',</p><p>You can now learn <strong>' . e($course['title']) . '</strong> online on ' . e(setting('site_name', '360 GLOBAL NETWORK LIMITED')) . '.</p>'
                     . '<p>Log in with:<br>Email: <strong>' . e($email) . '</strong><br>Password: <strong>' . e($newPass) . '</strong></p><p>Please change this password after you log in (My Learning → Profile).</p>', 'Log in', $login);
                 $text = "Hi $first,\n\nYour learning account for {$course['title']} is ready.\nLogin: $login\nEmail: $email\nPassword: $newPass\n\nPlease change this password after you log in.\n";
             } else {
                 $html = mail_layout('You have been added to a course', '<p>Hi ' . e($first) . ',</p><p>You can now learn <strong>' . e($course['title']) . '</strong>. Log in with your existing account. If you forgot your password, use “Forgot password” on the login page.</p>', 'Log in', $login);
                 $text = "Hi $first,\n\nYou can now learn {$course['title']}. Log in: $login (use Forgot password if needed).\n";
             }
-            [$ok, $why] = send_mail($email, 'Your 360 Tech Hub learning account', $html, $text);
+            [$ok, $why] = send_mail($email, 'Your 360 GLOBAL NETWORK LIMITED learning account', $html, $text);
             if ($newPass === null) flash('Added to ' . $course['title'] . '. This learner already had an account, so the password was not changed. ' . ($ok ? 'An email was sent.' : 'The email could not be sent: ' . $why), $ok ? 'success' : 'danger');
             elseif ($ok) flash('Learner added to the LMS and enrolled in ' . $course['title'] . '. The login details were emailed to ' . $email . '.');
             else flash('Learner added and enrolled, but the email could not be sent (' . $why . '). Give them these details yourself. Email: ' . $email . '  Password: ' . $newPass, 'danger');

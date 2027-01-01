@@ -1,16 +1,3 @@
-Attendance Station 30/12/2026 15:59:45
-15:59:45.534  Main: Microsoft Windows NT 6.2.9200.0, CLR 4.0.30319.42000, x64
-15:59:45.595  showing the sign-in screen
-16:01:14.416  signed in as lmsadminmanager@360globalnetwork.com.ng (instructor); creating MainForm
-16:01:14.445  BuildUi...
-16:01:14.658  BuildUi done; ApiClient...
-16:01:14.658  ctor done
-16:01:14.658  MainForm created; running
-16:01:14.915  Shown
-16:01:14.933  StartUp: begin
-16:01:14.982  StartUp: readers listed (0)
-16:01:16.466  StartUp: reader step finished
-16:01:16.466  StartUp: flushing queue
-16:01:16.471  StartUp: loading data
-16:01:16.631  StartUp: data loaded
-16:01:50.023  showing the sign-in screen
+Attendance Station 1/1/2027 16:38:01
+16:38:01.010  Main: Microsoft Windows NT 6.2.9200.0, CLR 4.0.30319.42000, x64
+16:38:01.074  showing the sign-in screen

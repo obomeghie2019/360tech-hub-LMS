@@ -2,7 +2,7 @@
 <footer class="site-footer">
   <div class="container footer-grid">
     <div>
-      <a class="footer-logo" href="<?= url() ?>"><img src="<?= e(logo_url()) ?>" alt="<?= e(setting('site_name', '360 Tech Hub')) ?>" height="46"></a>
+      <a class="footer-logo" href="<?= url() ?>"><img src="<?= e(logo_url()) ?>" alt="<?= e(setting('site_name', '360 LMS')) ?>" height="46"></a>
       <p class="footer-co"><?= e(setting('company_name')) ?></p>
       <p class="footer-tag"><?= e(setting('tagline')) ?></p>
       <div class="socials">

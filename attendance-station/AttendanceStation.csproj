@@ -9,7 +9,7 @@
     <AssemblyName>360AttendanceStation</AssemblyName>
     <!-- Match the DPUruNet.dll you copy into lib\ : the SDK ships x86 and x64 builds. -->
     <PlatformTarget>x64</PlatformTarget>
-    <Product>360 Tech Hub Attendance Station</Product>
+    <Product>360 GLOBAL NETWORK LIMITED Attendance Station</Product>
     <Version>1.2.0</Version>
     <ApplicationIcon>app.ico</ApplicationIcon>
   </PropertyGroup>

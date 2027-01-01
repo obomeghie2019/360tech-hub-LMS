@@ -1,9 +1,9 @@
 <?php
-/* 360 Tech Hub — one-time installer. Delete this file after installation. */
+/* 360 GLOBAL NETWORK LIMITED — one-time installer. Delete this file after installation. */
 define('ROOT', __DIR__);
 session_start();
 if (file_exists(ROOT . '/install.lock')) {
-    exit('360 Tech Hub is already installed. Delete install.lock (and config.php) to reinstall, or remove install.php from the server.');
+    exit('360 GLOBAL NETWORK LIMITED is already installed. Delete install.lock (and config.php) to reinstall, or remove install.php from the server.');
 }
 
 $base = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/')), '/');
@@ -53,11 +53,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $h = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
 ?><!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Install 360 Tech Hub</title>
+<title>Install 360 GLOBAL NETWORK LIMITED</title>
 <link rel="stylesheet" href="<?= $h($base) ?>/assets/css/style.css">
 </head><body class="auth-body">
 <div class="auth-card" style="max-width:560px">
-  <h1 class="auth-title">Install 360 Tech Hub</h1>
+  <h1 class="auth-title">Install 360 GLOBAL NETWORK LIMITED</h1>
   <?php if ($done): ?>
     <div class="alert alert-success">Installation complete. For security, delete <code>install.php</code> from your server now.</div>
     <p><a class="btn btn-primary" href="<?= $h(rtrim($v['base_url'], '/')) ?>/login.php">Log in to the admin dashboard</a></p>

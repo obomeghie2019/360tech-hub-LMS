@@ -14,8 +14,8 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("360AttendanceStation")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.2.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.2.0+cafdceb0fecb70831fc80400ac4420ef87dc2794")]
-[assembly: System.Reflection.AssemblyProductAttribute("360 Tech Hub Attendance Station")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.2.0+80e4c1c6f82e62f6920fba3cc8d6f4534f7d8764")]
+[assembly: System.Reflection.AssemblyProductAttribute("360 GLOBAL NETWORK LIMITED Attendance Station")]
 [assembly: System.Reflection.AssemblyTitleAttribute("360AttendanceStation")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.2.0.0")]
 

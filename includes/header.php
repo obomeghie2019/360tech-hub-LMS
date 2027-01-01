@@ -1,5 +1,5 @@
 <?php
-$site = setting('site_name', '360 Tech Hub');
+$site = setting('site_name', '360 LMS');
 $title = isset($title) ? $title . ' — ' . $site : $site . ' | ' . setting('tagline');
 $meta_desc = $meta_desc ?? setting('hero_subtitle');
 $active = $active ?? '';

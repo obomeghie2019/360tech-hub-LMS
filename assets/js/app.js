@@ -1,4 +1,4 @@
-// 360 Tech Hub — rich text editor for admin HTML fields (Quill), plus small UI helpers
+// 360 GLOBAL NETWORK LIMITED — rich text editor for admin HTML fields (Quill), plus small UI helpers
 document.addEventListener('DOMContentLoaded', function () {
   if (window.Quill) {
     document.querySelectorAll('textarea.rich').forEach(function (ta) {

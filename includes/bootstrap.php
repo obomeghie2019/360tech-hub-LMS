@@ -1,5 +1,5 @@
 <?php
-/* 360 Tech Hub — core bootstrap: config, database, session, helpers */
+/* 360 GLOBAL NETWORK LIMITED — core bootstrap: config, database, session, helpers */
 define('ROOT', dirname(__DIR__));
 
 if (!file_exists(ROOT . '/config.php')) {
@@ -389,7 +389,7 @@ if ((int)setting('schema_version', '0') < SCHEMA_VERSION) {
         run_migrations();
         setting('', '', true); // reload settings so new defaults are visible straight away
     } catch (Throwable $e) {
-        error_log('360 Tech Hub migration failed: ' . $e->getMessage());
+        error_log('360 GLOBAL NETWORK LIMITED migration failed: ' . $e->getMessage());
         if (APP_DEBUG) throw $e;
     }
 }

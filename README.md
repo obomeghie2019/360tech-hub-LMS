@@ -1,6 +1,6 @@
-# 360 Tech Hub — Website, LMS & Admin CMS
+# 360 GLOBAL NETWORK LIMITED — Website, LMS & Admin CMS
 
-PHP 8 + MySQL website for **360 Tech Hub (360 Global Network Limited)**: a public website for nine services, an online Academy (LMS), and an admin dashboard to manage all of it.
+PHP 8 + MySQL website for **360 GLOBAL NETWORK LIMITED**: a public website for nine services, an online Academy (LMS), and an admin dashboard to manage all of it.
 
 ## Features
 

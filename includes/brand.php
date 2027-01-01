@@ -22,7 +22,7 @@ function logo_mark_url(): string
 function preloader(bool $home = false): string
 {
     $mark = e(logo_mark_url());
-    $site = e(setting('site_name', '360 Tech Hub'));
+    $site = e(setting('site_name', '360 GLOBAL NETWORK LIMITED'));
     $tag = e(setting('tagline', 'Learn, Build and Innovate.'));
     $cls = $home ? 'preloader preloader-home' : 'preloader';
     $extra = $home ? '<div class="pl-name">' . $site . '</div><div class="pl-tag">' . $tag . '</div><div class="pl-bar"><span></span></div>' : '';

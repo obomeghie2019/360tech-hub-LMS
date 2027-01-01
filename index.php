@@ -70,7 +70,7 @@ require __DIR__ . '/includes/header.php';
 <section class="section">
   <div class="container why">
     <div>
-      <span class="eyebrow">Why 360 Tech Hub</span>
+      <span class="eyebrow">Why 360 GLOBAL NETWORK LIMITED</span>
       <h2>Practical people, complete solutions</h2>
       <p>We train the way we work: hands-on, on real equipment and real projects. And when you hire us, the same expertise designs, installs and supports your systems.</p>
       <a class="btn btn-primary" href="<?= url('page.php?slug=about') ?>">About us</a>
