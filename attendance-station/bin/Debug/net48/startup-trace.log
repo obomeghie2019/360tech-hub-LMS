@@ -1,3 +1,16 @@
-Attendance Station 1/1/2027 16:38:01
-16:38:01.010  Main: Microsoft Windows NT 6.2.9200.0, CLR 4.0.30319.42000, x64
-16:38:01.074  showing the sign-in screen
+Attendance Station 1/1/2027 17:43:49
+17:43:49.862  Main: Microsoft Windows NT 6.2.9200.0, CLR 4.0.30319.42000, x64
+17:43:49.894  showing the sign-in screen
+17:46:19.485  signed in as ativist29@gmail.com (instructor); creating MainForm
+17:46:19.491  BuildUi...
+17:46:19.538  BuildUi done; ApiClient...
+17:46:19.541  ctor done
+17:46:19.541  MainForm created; running
+17:46:19.586  Shown
+17:46:19.589  StartUp: begin
+17:46:19.606  StartUp: readers listed (0)
+17:46:35.786  StartUp: reader step finished
+17:46:35.786  StartUp: flushing queue
+17:46:35.791  StartUp: loading data
+17:46:35.865  StartUp: data loaded
+17:46:45.020  showing the sign-in screen

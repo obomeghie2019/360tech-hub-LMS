@@ -11,3 +11,16 @@ C:\xampp\htdocs\360techhub\attendance-station\obj\Debug\net48\Attendan.0FCB7E99.
 C:\xampp\htdocs\360techhub\attendance-station\obj\Debug\net48\360AttendanceStation.exe
 C:\xampp\htdocs\360techhub\attendance-station\obj\Debug\net48\360AttendanceStation.pdb
 C:\xampp\htdocs\360techhub\attendance-station\obj\Debug\net48\AttendanceStation.sourcelink.json
+C:\xampp\htdocs\training-lms\attendance-station\bin\Debug\net48\360AttendanceStation.exe.config
+C:\xampp\htdocs\training-lms\attendance-station\bin\Debug\net48\360AttendanceStation.exe
+C:\xampp\htdocs\training-lms\attendance-station\bin\Debug\net48\360AttendanceStation.pdb
+C:\xampp\htdocs\training-lms\attendance-station\bin\Debug\net48\DPUruNet.dll
+C:\xampp\htdocs\training-lms\attendance-station\obj\Debug\net48\AttendanceStation.csproj.AssemblyReference.cache
+C:\xampp\htdocs\training-lms\attendance-station\obj\Debug\net48\AttendanceStation.GeneratedMSBuildEditorConfig.editorconfig
+C:\xampp\htdocs\training-lms\attendance-station\obj\Debug\net48\AttendanceStation.AssemblyInfoInputs.cache
+C:\xampp\htdocs\training-lms\attendance-station\obj\Debug\net48\AttendanceStation.AssemblyInfo.cs
+C:\xampp\htdocs\training-lms\attendance-station\obj\Debug\net48\AttendanceStation.csproj.CoreCompileInputs.cache
+C:\xampp\htdocs\training-lms\attendance-station\obj\Debug\net48\AttendanceStation.sourcelink.json
+C:\xampp\htdocs\training-lms\attendance-station\obj\Debug\net48\Attendan.0FCB7E99.Up2Date
+C:\xampp\htdocs\training-lms\attendance-station\obj\Debug\net48\360AttendanceStation.exe
+C:\xampp\htdocs\training-lms\attendance-station\obj\Debug\net48\360AttendanceStation.pdb

@@ -54,7 +54,7 @@ namespace AttendanceStation
         {
             cfg = settings; api = client; me = session;
             try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
-            Text = "360 GLOBAL NETWORK LIMITED — Attendance Station  |  " + me.Name;
+            Text = "360 LMS — Attendance Station  |  " + me.Name;
             Size = new Size(1180, 780);
             MinimumSize = new Size(1000, 660);
             StartPosition = FormStartPosition.CenterScreen;
@@ -85,7 +85,7 @@ namespace AttendanceStation
             stUser = new ToolStripStatusLabel("Signed in: " + me.Name + " (" + me.Role + (me.Offline ? ", offline" : "") + ")") { BorderSides = ToolStripStatusLabelBorderSides.All, BorderStyle = Border3DStyle.SunkenInner, ForeColor = T.GreenDk };
             status.Items.AddRange(new ToolStripItem[] { stUser, stReader, stTemplates, stQueue, stNet });
 
-            title = new Title3D { Text = "360 GLOBAL NETWORK LIMITED  ·  Attendance Station", RightInset = 130 };
+            title = new Title3D { Text = "360 LMS  ·  Attendance Station", RightInset = 130 };
             var btnLogout = new Button3D { Text = "Log out", Width = 112, Height = 32, Accent = T.Face, Font = T.F(9.5f, true) };
             btnLogout.Click += (s, e) => { if (enrolLearner != null) CancelEnrol(); LoggedOut = true; Close(); };
             title.Controls.Add(btnLogout);

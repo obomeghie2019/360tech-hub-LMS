@@ -46,7 +46,7 @@ namespace AttendanceStation
         {
             cfg = settings; api = client;
             try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
-            Text = "360 GLOBAL NETWORK LIMITED — Attendance Station sign-in";
+            Text = "360 LMS — Attendance Station sign-in";
             ClientSize = new Size(W, H);
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
@@ -252,7 +252,7 @@ namespace AttendanceStation
             using (var f1 = F(16, FontStyle.Bold)) using (var f2 = F(11.5f)) using (var f3 = F(9.5f))
             {
                 var c = new StringFormat { Alignment = StringAlignment.Center };
-                g.DrawString("360 GLOBAL NETWORK LIMITED", f1, Brushes.White, new RectangleF(cx - 230, 366, 460, 32), c);
+                g.DrawString("360 LMS", f1, Brushes.White, new RectangleF(cx - 230, 366, 460, 32), c);
                 using (var br = new SolidBrush(Color.FromArgb(215, 235, 255, 225))) g.DrawString("Attendance Station", f2, br, new RectangleF(cx - 170, 400, 340, 24), c);
                 using (var br = new SolidBrush(Color.FromArgb(150, 220, 245, 225))) g.DrawString("Fingerprint sign-in and sign-out for learners", f3, br, new RectangleF(cx - 170, 428, 340, 22), c);
             }
